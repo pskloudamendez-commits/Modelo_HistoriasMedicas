@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSKloud · Modelo Relacional y Diccionario de Datos — Premium Médico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+/* ===== PSKloud Design Tokens ===== */
+:root {
+  --psk-blue: #00689D;
+  --psk-green: #A4BD54;
+  --psk-white: #FFFFFF;
+  --psk-dark-bg: #031926;
+  --psk-dark-card: #0a2a3d;
+  --psk-dark-border: #0d3a52;
+  --psk-light-bg: #F4F7FA;
+  --psk-light-card: #FFFFFF;
+  --psk-light-border: #E2E8F0;
+  --psk-text-dark: #1E293B;
+  --psk-text-muted: #64748B;
+  --psk-text-light: #F1F5F9;
+  --psk-radius: 12px;
+  --psk-radius-sm: 8px;
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg: var(--psk-light-bg);
+  --card: var(--psk-light-card);
+  --border: var(--psk-light-border);
+  --text: var(--psk-text-dark);
+  --text-muted: var(--psk-text-muted);
+  --nav-bg: var(--psk-white);
+  --header-bg: linear-gradient(135deg, #00689D 0%, #004d75 100%);
+  --chip-bg: #EEF2F7;
+  --chip-hover: #D6EAF8;
+  --table-header: var(--psk-blue);
+  --table-stripe: #F8FAFC;
+  --table-hover: #EBF5FB;
+  --sidebar-bg: #FFFFFF;
+  --accent-soft: rgba(0, 104, 157, 0.08);
+}
+
+[data-theme="dark"] {
+  --bg: var(--psk-dark-bg);
+  --card: var(--psk-dark-card);
+  --border: var(--psk-dark-border);
+  --text: var(--psk-text-light);
+  --text-muted: #94A3B8;
+  --nav-bg: #041e2e;
+  --header-bg: linear-gradient(135deg, #031926 0%, #0a2a3d 100%);
+  --chip-bg: #0d3a52;
+  --chip-hover: #0f4a68;
+  --table-header: #005a87;
+  --table-stripe: #062033;
+  --table-hover: #0a2f45;
+  --sidebar-bg: #041e2e;
+  --accent-soft: rgba(0, 104, 157, 0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.25s ease, color 0.25s ease;
+  min-height: 100vh;
+}
+
+/* Header */
+.psk-header {
+  background: var(--header-bg);
+  color: white;
+  padding: 1.25rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(164, 189, 84, 0.3);
+}
+.psk-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.psk-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #00689D, #A4BD54);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem; color: white;
+}
+.psk-brand h1 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.psk-brand p {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+.psk-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.psk-btn {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+}
+.psk-btn:hover { background: rgba(255,255,255,0.12); }
+.psk-btn.primary {
+  background: var(--psk-green);
+  border-color: var(--psk-green);
+  color: #031926;
+  font-weight: 600;
+}
+.psk-btn.primary:hover { filter: brightness(1.08); }
+
+/* Nav */
+.psk-nav {
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1.75rem;
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.psk-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.psk-nav a:hover, .psk-nav a.active {
+  color: var(--psk-blue);
+  background: var(--accent-soft);
+}
+.search-wrap {
+  margin-left: auto;
+}
+.search-wrap input {
+  font-family: var(--font-sans);
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.875rem;
+  min-width: 240px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-wrap input:focus {
+  border-color: var(--psk-blue);
+  box-shadow: 0 0 0 3px rgba(0,104,157,0.15);
+}
+
+/* Layout */
+.container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+}
+section { margin-bottom: 2.75rem; }
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+h2::before {
+  content: '';
+  width: 4px;
+  height: 1.2em;
+  background: linear-gradient(180deg, var(--psk-blue), var(--psk-green));
+  border-radius: 2px;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.25rem 0 0.6rem;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--psk-radius);
+  padding: 1.35rem;
+  margin-bottom: 1rem;
+  transition: background 0.25s, border-color 0.25s;
+}
+.card-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--psk-blue);
+  margin-bottom: 0.5rem;
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--psk-radius-sm);
+  padding: 1.1rem 1rem;
+  text-align: center;
+}
+.stat .num {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--psk-blue);
+  line-height: 1.1;
+}
+.stat .label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Domain cards */
+.domain-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--psk-radius);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.domain-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.badge {
+  background: var(--psk-blue);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.45rem;
+}
+.table-chip {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.table-chip:hover {
+  background: var(--chip-hover);
+  border-color: var(--psk-blue);
+  color: var(--psk-blue);
+}
+.table-chip.has-pk {
+  border-left: 3px solid var(--psk-green);
+}
+
+/* Tables */
+table.dict {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin-top: 0.6rem;
+}
+table.dict th {
+  background: var(--table-header);
+  color: white;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+table.dict td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.dict tr:nth-child(even) { background: var(--table-stripe); }
+table.dict tr:hover { background: var(--table-hover); }
+.pk-badge {
+  display: inline-block;
+  background: var(--psk-green);
+  color: #031926;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--accent-soft);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  color: var(--psk-blue);
+}
+
+/* Mermaid */
+.mermaid {
+  background: var(--card);
+  border-radius: var(--psk-radius);
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 1.75rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+footer a { color: var(--psk-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+.hidden { display: none !important; }
+
+@media (max-width: 720px) {
+  .psk-header { padding: 1rem; }
+  .psk-brand h1 { font-size: 1rem; }
+  .search-wrap { width: 100%; margin-left: 0; margin-top: 0.5rem; }
+  .search-wrap input { width: 100%; min-width: 0; }
+  .psk-nav { padding: 0.5rem 1rem; }
+}
+</style>
+</head>
+<body>
+<header class="psk-header">
+  <div class="psk-brand">
+    <div class="psk-logo">PS</div>
+    <div>
+      <h1>PSKloud · Modelo Relacional</h1>
+      <p>Premium Médico / Clínica · Historias Médicas · 51 tablas</p>
+    </div>
+  </div>
+  <div class="psk-actions">
+    <button class="psk-btn" id="themeToggle" onclick="toggleTheme()">
+      <span id="themeIcon">☀</span> <span id="themeLabel">Modo Claro</span>
+    </button>
+    <a class="psk-btn primary" href="#diccionario">Ver Diccionario</a>
+  </div>
+</header>
+
+<nav class="psk-nav">
+  <a href="#resumen">Resumen</a>
+  <a href="#modelo">Modelo Relacional</a>
+  <a href="#dominios">Dominios</a>
+  <a href="#diccionario">Diccionario</a>
+  <div class="search-wrap">
+    <input type="search" id="search" placeholder="Buscar tabla o columna…" oninput="filterTables()">
+  </div>
+</nav>
+
+<div class="container">
+  <section id="resumen">
+    <h2>Resumen del Sistema</h2>
+    <div class="stats">
+      <div class="stat"><div class="num">51</div><div class="label">Tablas</div></div>
+      <div class="stat"><div class="num">583</div><div class="label">Columnas</div></div>
+      <div class="stat"><div class="num">9</div><div class="label">Dominios</div></div>
+      <div class="stat"><div class="num">InnoDB</div><div class="label">Motor</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Arquitectura · Premium Médico / Clínica</div>
+      <p>Base de datos del <strong>Sistema de Historias Médicas</strong> de Premium Soft (PSKloud). Cubre pacientes, consultas, citas, diagnósticos OMS, vademécum, órdenes médicas y de farmacia, exámenes de laboratorio/radiología/cardiología, documentos médicos y control de usuarios con perfiles de acceso.</p>
+      <ul style="margin:0.75rem 0 0 1.25rem; color:var(--text-muted); font-size:0.9rem;">
+        <li>Historia clínica electrónica centrada en <code>pacientes.historia</code></li>
+        <li>Médicos almacenados en <code>listvend</code> (estructura heredada de ERP)</li>
+        <li>Diagnósticos basados en catálogo OMS (<code>diagoms</code>)</li>
+        <li>Vademécum farmacológico integrado y récipes</li>
+        <li>Disponibilidad horaria de médicos y agenda de citas</li>
+        <li>Sin FOREIGN KEY explícitas (relaciones lógicas por convención)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="modelo">
+    <h2>Modelo Relacional</h2>
+    <div class="card">
+      <div class="card-title">Vista conceptual · Entidades centrales</div>
+      <p style="margin-bottom:1rem;font-size:0.9rem;color:var(--text-muted)">Diagrama entidad-relación simplificado. Las relaciones son lógicas (campos comunes), no constraints formales.</p>
+      <div class="mermaid">
+erDiagram
+    PACIENTES ||--o{ CONSULTA : "tiene"
+    PACIENTES ||--o{ CONSULTAMV : "tiene"
+    PACIENTES ||--o{ CITAS : "agenda"
+    PACIENTES ||--o{ DIAG_HIST : "diagnósticos"
+    PACIENTES ||--o{ DOCUMENTO : "documentos"
+    PACIENTES ||--o{ RECIPES : "récipes"
+    PACIENTES ||--o{ EXAMLAB : "lab"
+    PACIENTES ||--o{ EXAMRX : "rx"
+    PACIENTES ||--o{ EXAMCARDIO : "cardio"
+    PACIENTES ||--o{ IMAGENES : "imágenes"
+    PACIENTES }o--o| EMPRESAS : "seguro"
+
+    LISTVEND ||--o{ CONSULTA : "atiende"
+    LISTVEND ||--o{ CITAS : "atiende"
+    LISTVEND ||--o{ DIAG_HIST : "diagnostica"
+    LISTVEND ||--o{ DOCUMENTO : "emite"
+    LISTVEND ||--o{ RECIPES : "prescribe"
+    LISTVEND ||--o{ TABDISPONMED : "disponibilidad"
+    LISTVEND }o--o{ ESPECIAL : "especialidades"
+
+    TIPOHIS ||--o{ CONSULTA : "tipo"
+    TIPODOCU ||--o{ DOCUMENTO : "tipo"
+    DIAGOMS ||--o{ DIAG_HIST : "catálogo"
+    VADEMECUN ||--o{ RECIPES : "medicamento"
+    ESPECIAL ||--o{ CITAS : "especialidad"
+    CONSULTORIOS ||--o{ CITAS : "sala"
+    EMPRESAS ||--o{ CITAS : "empresa"
+    USUARIOS ||--o{ USEROPTION : "permisos"
+
+    PACIENTES {
+        varchar historia PK
+        varchar nombre
+        varchar cedula
+        date fec_nac
+        double sexo
+        varchar sangre
+    }
+    LISTVEND {
+        varchar codigo PK
+        varchar nombre
+        varchar especial
+        varchar email
+    }
+    CONSULTA {
+        varchar historia FK
+        varchar medico FK
+        date fecha
+        text enfermac
+        text tratamient
+    }
+    CITAS {
+        varchar historia FK
+        varchar medico FK
+        date fechacita
+        varchar horacita
+    }
+    DIAG_HIST {
+        varchar historia FK
+        varchar codigo FK
+        date fecha
+        varchar medico FK
+    }
+    RECIPES {
+        varchar historia FK
+        varchar codigomed FK
+        varchar medico FK
+        date fecha
+    }
+    DIAGOMS {
+        varchar codigo PK
+        varchar descriptor
+    }
+    VADEMECUN {
+        varchar codigo PK
+        varchar nombrec
+        varchar nombreg
+    }
+    USUARIOS {
+        varchar username PK
+        varchar nickname
+    }
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Relaciones clave inferidas</div>
+      <table class="dict">
+        <thead><tr><th>Origen</th><th>Campo</th><th>Destino</th><th>Campo</th><th>Card.</th></tr></thead>
+        <tbody>
+          <tr><td>consulta / citas / diag_hist / recipes / documento</td><td>historia</td><td>pacientes</td><td>historia</td><td>N:1</td></tr>
+          <tr><td>consulta / citas / diag_hist / recipes</td><td>medico</td><td>listvend</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>citas / listvend / tabdisponmed</td><td>especial</td><td>especial</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>citas</td><td>consultori</td><td>consultorios</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>consulta / recipes</td><td>tipohis</td><td>tipohis</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>documento</td><td>codtipo</td><td>tipodocu</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>diag_hist</td><td>codigo</td><td>diagoms</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>recipes</td><td>codigomed</td><td>vademecun</td><td>codigo</td><td>N:1</td></tr>
+          <tr><td>useroption</td><td>username</td><td>usuarios</td><td>username</td><td>N:1</td></tr>
+          <tr><td>tabdisponmed</td><td>codmedico</td><td>listvend</td><td>codigo</td><td>N:1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dominios">
+    <h2>Tablas por Dominio Funcional</h2>
+    
+    <div class="domain-card">
+      <h3 class="domain-title">Pacientes e Historias <span class="badge">9</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('pacientes')">pacientes</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('consulta')">consulta</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('consultamv')">consultamv</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('diag_hist')">diag_hist</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('diag_histpmv')">diag_histpmv</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('imagenes')">imagenes</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('imgenmov')">imgenmov</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('imgotros')">imgotros</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('anamex')">anamex</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Citas y Agenda <span class="badge">5</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('citas')">citas</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('tabdisponmed')">tabdisponmed</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('agendamv')">agendamv</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('agendaus')">agendaus</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('telefono')">telefono</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Médicos y Especialidades <span class="badge">5</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('listvend')">listvend</button>
+<button class="table-chip has-pk" title="PK: codigo" onclick="showTable('especial')">especial</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('consultorios')">consultorios</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('atencionmedica')">atencionmedica</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('motivoconsultas')">motivoconsultas</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Diagnósticos y Tratamientos <span class="badge">5</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('diagoms')">diagoms</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('recipes')">recipes</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('vademecun')">vademecun</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('procoms')">procoms</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('baremo')">baremo</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Documentos y Órdenes <span class="badge">3</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('documento')">documento</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('tipodocu')">tipodocu</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('ordenesfarmaciamv')">ordenesfarmaciamv</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Exámenes <span class="badge">9</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('examlab')">examlab</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examrx')">examrx</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examcardio')">examcardio</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('tipoexam')">tipoexam</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examen')">examen</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examenradio')">examenradio</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examencardio')">examencardio</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examenradiodet')">examenradiodet</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('examencardiodet')">examencardiodet</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Catálogos <span class="badge">4</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('empresas')">empresas</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('farmacias')">farmacias</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('tipohis')">tipohis</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('habitos')">habitos</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Seguridad y Usuarios <span class="badge">4</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('usuarios')">usuarios</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('useroption')">useroption</button>
+<button class="table-chip has-pk" title="PK: modulo" onclick="showTable('optmenu')">optmenu</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('optsubmenu')">optsubmenu</button>
+
+      </div>
+    </div>
+
+    <div class="domain-card">
+      <h3 class="domain-title">Sistema y Configuración <span class="badge">7</span></h3>
+      <div class="table-grid">
+        <button class="table-chip " title="Sin PK definida" onclick="showTable('config')">config</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('ahelp')">ahelp</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('reportes')">reportes</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('procesos')">procesos</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('proconsulta')">proconsulta</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('ftpconfig')">ftpconfig</button>
+<button class="table-chip " title="Sin PK definida" onclick="showTable('errores')">errores</button>
+
+      </div>
+    </div>
+
+  </section>
+
+  <section id="diccionario">
+    <h2>Diccionario de Datos</h2>
+    <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Haz clic en una tabla del dominio para ver su estructura completa. Usa el buscador para filtrar.</p>
+    <div id="table-detail">
+      <div class="card" style="text-align:center;padding:2.5rem;color:var(--text-muted);">
+        Selecciona una tabla en los dominios superiores para ver su diccionario de datos.
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Modelo generado desde dump SQL · <strong>Premium Soft Médico / Clínica</strong> · Ecosistema <a href="https://pskloud-software-empresarial-en-la-nube.ai.studio/" target="_blank">PSKloud</a> · 2026
+</footer>
+
+<script>
+const schema = {"agendamv": {"pk": "", "columns": [{"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "descrip", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "usuario", "type": "varchar(54)", "nullable": false, "default": "", "full": "varchar(54) NOT NULL DEFAULT ''"}, {"name": "confiden", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}]}, "agendaus": {"pk": "", "columns": [{"name": "nombre", "type": "varchar(54)", "nullable": false, "default": "", "full": "varchar(54) NOT NULL DEFAULT ''"}, {"name": "pasw", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}]}, "ahelp": {"pk": "", "columns": [{"name": "codigoid", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "titulo", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "readme", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "anamex": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "idline", "type": "varchar(4)", "nullable": false, "default": "", "full": "varchar(4) NOT NULL DEFAULT ''"}, {"name": "tipo", "type": "char(1)", "nullable": false, "default": "", "full": "char(1) NOT NULL DEFAULT ''"}, {"name": "descrip", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "respuesta", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}]}, "atencionmedica": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}]}, "baremo": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "descrip", "type": "varchar(160)", "nullable": false, "default": "", "full": "varchar(160) NOT NULL DEFAULT ''"}, {"name": "detalle", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "citas": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "paciente", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "empresa", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "especial", "type": "varchar(2)", "nullable": true, "default": "", "full": "varchar(2) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "consultori", "type": "varchar(2)", "nullable": true, "default": "", "full": "varchar(2) DEFAULT ''"}, {"name": "motivo", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}, {"name": "fechacita", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "horacita", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "proxcita", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "proxhora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "statuscons", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "comentario", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "idcita", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}]}, "config": {"pk": "", "columns": [{"name": "nrofiscal1", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "nrofiscal2", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "nomfiscal1", "type": "varchar(15)", "nullable": true, "default": "", "full": "varchar(15) DEFAULT ''"}, {"name": "nomfiscal2", "type": "varchar(15)", "nullable": true, "default": "", "full": "varchar(15) DEFAULT ''"}, {"name": "direccion", "type": "varchar(160)", "nullable": true, "default": "", "full": "varchar(160) DEFAULT ''"}, {"name": "telefonos", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "fax", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "email", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "tasacambio", "type": "double(10,2)", "nullable": true, "default": "0.00", "full": "double(10,2) DEFAULT '0.00'"}, {"name": "website", "type": "varchar(90)", "nullable": true, "default": "", "full": "varchar(90) DEFAULT ''"}, {"name": "monnac", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "monnacsimb", "type": "varchar(4)", "nullable": true, "default": "", "full": "varchar(4) DEFAULT ''"}, {"name": "monex", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "monexsimb", "type": "varchar(4)", "nullable": true, "default": "", "full": "varchar(4) DEFAULT ''"}, {"name": "filefondo", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "fondoscr", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "logoemp", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "idpaciente", "type": "varchar(12)", "nullable": true, "default": "", "full": "varchar(12) DEFAULT ''"}, {"name": "documed", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "nrorecipe", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "ordenmed", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "ordenfar", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "scanner", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "rutareporte", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "rutaquery", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "soporte1", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "soporte2", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "soporte3", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "verallcitas", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "proespcon", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "patrocinado", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "suscanual", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "actprocoms", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "chistoria", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "antecedente", "type": "varchar(30)", "nullable": true, "default": "antecedente", "full": "varchar(30) DEFAULT 'antecedente'"}, {"name": "antecedentes", "type": "varchar(30)", "nullable": true, "default": "antecedentes", "full": "varchar(30) DEFAULT 'antecedentes'"}, {"name": "apreciamed", "type": "varchar(30)", "nullable": true, "default": "apreciación médica", "full": "varchar(30) DEFAULT 'apreciación médica'"}, {"name": "consulta", "type": "varchar(30)", "nullable": true, "default": "consulta", "full": "varchar(30) DEFAULT 'consulta'"}, {"name": "consultas", "type": "varchar(30)", "nullable": true, "default": "consultas", "full": "varchar(30) DEFAULT 'consultas'"}, {"name": "consabrev", "type": "varchar(30)", "nullable": true, "default": "cons.", "full": "varchar(30) DEFAULT 'cons.'"}, {"name": "diagnostico", "type": "varchar(30)", "nullable": true, "default": "diagnóstico", "full": "varchar(30) DEFAULT 'diagnóstico'"}, {"name": "diagnosticos", "type": "varchar(30)", "nullable": true, "default": "diagnósticos", "full": "varchar(30) DEFAULT 'diagnósticos'"}, {"name": "enfermactual", "type": "varchar(30)", "nullable": true, "default": "enfermedad actual", "full": "varchar(30) DEFAULT 'enfermedad actual'"}, {"name": "estudclis", "type": "varchar(30)", "nullable": true, "default": "estudios clínicos", "full": "varchar(30) DEFAULT 'estudios clínicos'"}, {"name": "evolucion", "type": "varchar(30)", "nullable": true, "default": "evolución", "full": "varchar(30) DEFAULT 'evolución'"}, {"name": "exfisico", "type": "varchar(30)", "nullable": true, "default": "examen físico", "full": "varchar(30) DEFAULT 'examen físico'"}, {"name": "exfuncion", "type": "varchar(30)", "nullable": true, "default": "examen funcional", "full": "varchar(30) DEFAULT 'examen funcional'"}, {"name": "examenes", "type": "varchar(30)", "nullable": true, "default": "exámenes", "full": "varchar(30) DEFAULT 'exámenes'"}, {"name": "habitos", "type": "varchar(30)", "nullable": true, "default": "hábitos", "full": "varchar(30) DEFAULT 'hábitos'"}, {"name": "historia", "type": "varchar(30)", "nullable": true, "default": "historia", "full": "varchar(30) DEFAULT 'historia'"}, {"name": "historias", "type": "varchar(30)", "nullable": true, "default": "historias", "full": "varchar(30) DEFAULT 'historias'"}, {"name": "imagen", "type": "varchar(30)", "nullable": true, "default": "imagen", "full": "varchar(30) DEFAULT 'imagen'"}, {"name": "imagenes", "type": "varchar(30)", "nullable": true, "default": "imágenes", "full": "varchar(30) DEFAULT 'imágenes'"}, {"name": "medico", "type": "varchar(30)", "nullable": true, "default": "médico", "full": "varchar(30) DEFAULT 'médico'"}, {"name": "medicos", "type": "varchar(30)", "nullable": true, "default": "médicos", "full": "varchar(30) DEFAULT 'médicos'"}, {"name": "paciente", "type": "varchar(30)", "nullable": true, "default": "paciente", "full": "varchar(30) DEFAULT 'paciente'"}, {"name": "pacientes", "type": "varchar(30)", "nullable": true, "default": "pacientes", "full": "varchar(30) DEFAULT 'pacientes'"}, {"name": "planmed", "type": "varchar(30)", "nullable": true, "default": "plan médico", "full": "varchar(30) DEFAULT 'plan médico'"}, {"name": "recipe", "type": "varchar(30)", "nullable": true, "default": "récipe", "full": "varchar(30) DEFAULT 'récipe'"}, {"name": "recipes", "type": "varchar(30)", "nullable": true, "default": "récipes", "full": "varchar(30) DEFAULT 'récipes'"}, {"name": "vacuna", "type": "varchar(30)", "nullable": true, "default": "vacuna", "full": "varchar(30) DEFAULT 'vacuna'"}, {"name": "vacunas", "type": "varchar(30)", "nullable": true, "default": "vacunas", "full": "varchar(30) DEFAULT 'vacunas'"}, {"name": "examen1", "type": "varchar(30)", "nullable": true, "default": "Examen Radiológico", "full": "varchar(30) DEFAULT 'Examen Radiológico'"}, {"name": "examenes1", "type": "varchar(30)", "nullable": true, "default": "Exámenes Radiológicos", "full": "varchar(30) DEFAULT 'Exámenes Radiológicos'"}, {"name": "examen2", "type": "varchar(30)", "nullable": true, "default": "Examen Cardiológico", "full": "varchar(30) DEFAULT 'Examen Cardiológico'"}, {"name": "examenes2", "type": "varchar(30)", "nullable": true, "default": "Exámenes Cardiológicos", "full": "varchar(30) DEFAULT 'Exámenes Cardiológicos'"}, {"name": "edoprov", "type": "varchar(30)", "nullable": true, "default": "Estado", "full": "varchar(30) DEFAULT 'Estado'"}, {"name": "lhistcorrelativo", "type": "tinyint(4)", "nullable": false, "default": "0", "full": "tinyint(4) NOT NULL DEFAULT '0'"}, {"name": "cli_bdd", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}, {"name": "cli_key", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "cli_dns", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "cli_usr", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "cli_odbc", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}, {"name": "cli_cmed", "type": "varchar(2)", "nullable": true, "default": "", "full": "varchar(2) DEFAULT ''"}]}, "consulta": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "tipohis", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "pid", "type": "varchar(6)", "nullable": false, "default": "", "full": "varchar(6) NOT NULL DEFAULT ''"}, {"name": "proxcita", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "motivo", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "enfermac", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "exfisico", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "estudios", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "concdiag", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "tratamient", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "statuscons", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "usuario", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}]}, "consultamv": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "pid", "type": "varchar(6)", "nullable": false, "default": "", "full": "varchar(6) NOT NULL DEFAULT ''"}, {"name": "especial", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "motivo", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "motevoluc", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "enfermedad", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "examfisico", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "estudios", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "tratamient", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "proxcita", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "statuscons", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "usuario", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}]}, "consultorios": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}]}, "diag_hist": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "codigo", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "descrip", "type": "varchar(80)", "nullable": false, "default": "", "full": "varchar(80) NOT NULL DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "medico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}]}, "diag_histpmv": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "codigo", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "medico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "codprocoms", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "nomprocoms", "type": "varchar(180)", "nullable": false, "default": "", "full": "varchar(180) NOT NULL DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "diagoms": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "descriptor", "type": "varchar(200)", "nullable": false, "default": "", "full": "varchar(200) NOT NULL DEFAULT ''"}]}, "documento": {"pk": "", "columns": [{"name": "doc", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "emision", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "codtipo", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "nomtipo", "type": "varchar(50)", "nullable": false, "default": "", "full": "varchar(50) NOT NULL DEFAULT ''"}, {"name": "detalle", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "medico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "consecutivo", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}]}, "empresas": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "tipoempres", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "rif", "type": "varchar(15)", "nullable": false, "default": "", "full": "varchar(15) NOT NULL DEFAULT ''"}, {"name": "nit", "type": "varchar(15)", "nullable": false, "default": "", "full": "varchar(15) NOT NULL DEFAULT ''"}, {"name": "direccion", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "telefonos", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "representa", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}]}, "errores": {"pk": "", "columns": [{"name": "usuario", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "programa", "type": "varchar(254)", "nullable": true, "default": "", "full": "varchar(254) DEFAULT ''"}, {"name": "metodo", "type": "varchar(106)", "nullable": true, "default": "", "full": "varchar(106) DEFAULT ''"}, {"name": "lineanro", "type": "double(10,0)", "nullable": false, "default": "0", "full": "double(10,0) NOT NULL DEFAULT '0'"}, {"name": "nroerror", "type": "double(11,0)", "nullable": false, "default": "0", "full": "double(11,0) NOT NULL DEFAULT '0'"}, {"name": "tipoerror", "type": "varchar(254)", "nullable": true, "default": "", "full": "varchar(254) DEFAULT ''"}, {"name": "quehiso", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "descripcio", "type": "varchar(128)", "nullable": true, "default": "", "full": "varchar(128) DEFAULT ''"}, {"name": "dbfname", "type": "varchar(122)", "nullable": true, "default": "", "full": "varchar(122) DEFAULT ''"}, {"name": "clave", "type": "varchar(90)", "nullable": true, "default": "", "full": "varchar(90) DEFAULT ''"}, {"name": "nrecno", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "memfree", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "ncurdir", "type": "varchar(115)", "nullable": true, "default": "", "full": "varchar(115) DEFAULT ''"}, {"name": "estacion", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "espacedisk", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "reclong", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "basedato", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "paginacode", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "ventana", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}]}, "especial": {"pk": "codigo", "columns": [{"name": "codigo", "type": "varchar(2)", "nullable": false, "default": " ", "full": "varchar(2) NOT NULL DEFAULT ' '"}, {"name": "nombre", "type": "varchar(40)", "nullable": false, "default": " ", "full": "varchar(40) NOT NULL DEFAULT ' '"}]}, "examcardio": {"pk": "", "columns": [{"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "descrip", "type": "varchar(80)", "nullable": true, "default": "", "full": "varchar(80) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}]}, "examen": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "idline", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "descrip", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}]}, "examencardio": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}]}, "examencardiodet": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "idline", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "descrip", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}]}, "examenradio": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}]}, "examenradiodet": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "idline", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "descrip", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}]}, "examlab": {"pk": "", "columns": [{"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "descrip", "type": "varchar(80)", "nullable": true, "default": "", "full": "varchar(80) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}]}, "examrx": {"pk": "", "columns": [{"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "descrip", "type": "varchar(80)", "nullable": true, "default": "", "full": "varchar(80) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}]}, "farmacias": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "nombre", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "rif", "type": "varchar(15)", "nullable": true, "default": "", "full": "varchar(15) DEFAULT ''"}, {"name": "nit", "type": "varchar(15)", "nullable": true, "default": "", "full": "varchar(15) DEFAULT ''"}, {"name": "direccion", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "telefonos", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "representa", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}]}, "ftpconfig": {"pk": "", "columns": [{"name": "ftpsite", "type": "varchar(100)", "nullable": true, "default": " ", "full": "varchar(100) DEFAULT ' '"}, {"name": "usuario", "type": "varchar(60)", "nullable": true, "default": " ", "full": "varchar(60) DEFAULT ' '"}, {"name": "password", "type": "varchar(60)", "nullable": true, "default": " ", "full": "varchar(60) DEFAULT ' '"}, {"name": "puerto", "type": "double(5,0)", "nullable": false, "default": "0", "full": "double(5,0) NOT NULL DEFAULT '0'"}, {"name": "ftpfolder", "type": "varchar(100)", "nullable": true, "default": " ", "full": "varchar(100) DEFAULT ' '"}, {"name": "pid", "type": "varchar(25)", "nullable": true, "default": " ", "full": "varchar(25) DEFAULT ' '"}]}, "habitos": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "habito", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}]}, "imagenes": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "rutafoto", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "titulo", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "fechaimg", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "horaimg", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "pid", "type": "varchar(12)", "nullable": true, "default": "", "full": "varchar(12) DEFAULT ''"}]}, "imgenmov": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "rutaimg", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "titulo", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "fechaimg", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "horaimg", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "pid", "type": "varchar(12)", "nullable": true, "default": "", "full": "varchar(12) DEFAULT ''"}]}, "imgotros": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "hora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "rutaimg", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "titulo", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "fechaimg", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "horaimg", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "pid", "type": "varchar(12)", "nullable": true, "default": "", "full": "varchar(12) DEFAULT ''"}]}, "listvend": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "tipo", "type": "varchar(1)", "nullable": false, "default": "", "full": "varchar(1) NOT NULL DEFAULT ''"}, {"name": "usacitas", "type": "tinyint(4)", "nullable": false, "default": "0", "full": "tinyint(4) NOT NULL DEFAULT '0'"}, {"name": "nombre", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "contacto", "type": "varchar(50)", "nullable": false, "default": "", "full": "varchar(50) NOT NULL DEFAULT ''"}, {"name": "direccion", "type": "varchar(74)", "nullable": false, "default": "", "full": "varchar(74) NOT NULL DEFAULT ''"}, {"name": "dirfiscal", "type": "varchar(74)", "nullable": false, "default": " ", "full": "varchar(74) NOT NULL DEFAULT ' '"}, {"name": "telfiscal", "type": "varchar(74)", "nullable": false, "default": " ", "full": "varchar(74) NOT NULL DEFAULT ' '"}, {"name": "comision", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "sector", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "cedula", "type": "varchar(21)", "nullable": false, "default": "", "full": "varchar(21) NOT NULL DEFAULT ''"}, {"name": "rif", "type": "varchar(21)", "nullable": false, "default": " ", "full": "varchar(21) NOT NULL DEFAULT ' '"}, {"name": "nit", "type": "varchar(21)", "nullable": false, "default": " ", "full": "varchar(21) NOT NULL DEFAULT ' '"}, {"name": "telefonos", "type": "varchar(74)", "nullable": false, "default": "", "full": "varchar(74) NOT NULL DEFAULT ''"}, {"name": "fax", "type": "varchar(74)", "nullable": false, "default": "", "full": "varchar(74) NOT NULL DEFAULT ''"}, {"name": "cobranza", "type": "double(9,4)", "nullable": false, "default": "0.0000", "full": "double(9,4) NOT NULL DEFAULT '0.0000'"}, {"name": "expediente", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "colegio", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "ministerio", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "retencion", "type": "double(11,4)", "nullable": false, "default": "0.0000", "full": "double(11,4) NOT NULL DEFAULT '0.0000'"}, {"name": "retencion2", "type": "double(11,4)", "nullable": false, "default": "0.0000", "full": "double(11,4) NOT NULL DEFAULT '0.0000'"}, {"name": "accionista", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "diascredit", "type": "double(11,0)", "nullable": false, "default": "0", "full": "double(11,0) NOT NULL DEFAULT '0'"}, {"name": "clave", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "rutafoto", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "consultori", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "especial", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "especial1", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "especial2", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "especial3", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "especial4", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "tipohis1", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "tipohis2", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "banco", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "ctabco", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "codigocont", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "pagaiva", "type": "tinyint(4)", "nullable": false, "default": "0", "full": "tinyint(4) NOT NULL DEFAULT '0'"}, {"name": "suspendido", "type": "tinyint(1)", "nullable": false, "default": "0", "full": "tinyint(1) NOT NULL DEFAULT '0'"}, {"name": "id_empresa", "type": "varchar(6)", "nullable": false, "default": "", "full": "varchar(6) NOT NULL DEFAULT ''"}, {"name": "agencia", "type": "varchar(3)", "nullable": false, "default": "", "full": "varchar(3) NOT NULL DEFAULT ''"}, {"name": "telefono_movil", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "activcomi", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "desde1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "desde2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "desde3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "desde4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "desde5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "desde6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "hasta6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "prccomi6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "bono6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "utilvent", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "aplicaramendoc", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "cobdesde1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobdesde2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobdesde3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobdesde4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobdesde5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobdesde6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobhasta6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobprccomi6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "cobbono6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "valoraporcent", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "no_comi_art", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}, {"name": "art_prc_1", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_2", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_3", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_4", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_5", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_6", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "art_prc_7", "type": "double(20,7)", "nullable": false, "default": "0.0000000", "full": "double(20,7) NOT NULL DEFAULT '0.0000000'"}, {"name": "email", "type": "varchar(60)", "nullable": false, "default": "", "full": "varchar(60) NOT NULL DEFAULT ''"}, {"name": "campo1", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "campo2", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "campo3", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "campo4", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "campo5", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "claverest", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "es_servidor", "type": "tinyint(4)", "nullable": false, "default": "0", "full": "tinyint(4) NOT NULL DEFAULT '0'"}, {"name": "status", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "masinfo", "type": "longtext", "nullable": true, "default": "", "full": "longtext"}, {"name": "subcodigo", "type": "varchar(6)", "nullable": false, "default": "", "full": "varchar(6) NOT NULL DEFAULT ''"}, {"name": "hashtag", "type": "longtext", "nullable": true, "default": "", "full": "longtext"}]}, "motivoconsultas": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}]}, "optmenu": {"pk": "modulo", "columns": [{"name": "modulo", "type": "varchar(1)", "nullable": false, "default": "", "full": "varchar(1) NOT NULL"}, {"name": "codigo", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL"}, {"name": "nombre", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}, {"name": "asignada", "type": "tinyint(4)", "nullable": false, "default": "0", "full": "tinyint(4) NOT NULL DEFAULT '0'"}]}, "optsubmenu": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL"}, {"name": "idcodigo", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL"}, {"name": "orden", "type": "varchar(3)", "nullable": true, "default": "NULL", "full": "varchar(3) DEFAULT NULL"}, {"name": "nombre", "type": "varchar(50)", "nullable": true, "default": "NULL", "full": "varchar(50) DEFAULT NULL"}]}, "ordenesfarmaciamv": {"pk": "", "columns": [{"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "codigomed", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "nombre", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "cantidad", "type": "double(15,3)", "nullable": true, "default": "0.000", "full": "double(15,3) DEFAULT '0.000'"}, {"name": "present", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "indicacion", "type": "varchar(200)", "nullable": true, "default": "", "full": "varchar(200) DEFAULT ''"}, {"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "paciente", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "codfarma", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "coddoctor", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "importe", "type": "double(15,3)", "nullable": true, "default": "0.000", "full": "double(15,3) DEFAULT '0.000'"}, {"name": "documento", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "codclinica", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "nomatender", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "cedatender", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "referencia", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "parentesco", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "atencion", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "observa", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "codigo", "type": "varchar(2)", "nullable": true, "default": "", "full": "varchar(2) DEFAULT ''"}, {"name": "pid", "type": "varchar(6)", "nullable": true, "default": "", "full": "varchar(6) DEFAULT ''"}, {"name": "tipo", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "idline", "type": "varchar(4)", "nullable": true, "default": "", "full": "varchar(4) DEFAULT ''"}, {"name": "descrip", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "respuesta", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "detalles", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "pacientes": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "referencia", "type": "varchar(14)", "nullable": false, "default": "", "full": "varchar(14) NOT NULL DEFAULT ''"}, {"name": "fallecido", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "nombre", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}, {"name": "represen", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}, {"name": "cedula", "type": "varchar(15)", "nullable": false, "default": "", "full": "varchar(15) NOT NULL DEFAULT ''"}, {"name": "fec_nac", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "edad", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "fec_his", "type": "date", "nullable": false, "default": "0000-00-00", "full": "date NOT NULL DEFAULT '0000-00-00'"}, {"name": "sexo", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "edocivil", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "sangre", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "color", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "raza", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "lugarnac", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "estado", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "pais", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "dirhab", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "telfhab", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}, {"name": "email", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}, {"name": "profesion", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}, {"name": "codigoe", "type": "varchar(5)", "nullable": false, "default": "", "full": "varchar(5) NOT NULL DEFAULT ''"}, {"name": "refiere", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}, {"name": "nota", "type": "text", "nullable": false, "default": "", "full": "text NOT NULL"}, {"name": "rutafoto", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "particular", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "seguro", "type": "varchar(15)", "nullable": false, "default": "", "full": "varchar(15) NOT NULL DEFAULT ''"}, {"name": "poliza", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "alergicoa", "type": "varchar(50)", "nullable": false, "default": "", "full": "varchar(50) NOT NULL DEFAULT ''"}, {"name": "habitos", "type": "text", "nullable": false, "default": "", "full": "text NOT NULL"}, {"name": "vacunas", "type": "text", "nullable": false, "default": "", "full": "text NOT NULL"}, {"name": "religion", "type": "varchar(25)", "nullable": false, "default": "", "full": "varchar(25) NOT NULL DEFAULT ''"}, {"name": "suspendido", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "motivosuspend", "type": "varchar(50)", "nullable": false, "default": "", "full": "varchar(50) NOT NULL DEFAULT ''"}, {"name": "diag", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "cedrepresentante", "type": "varchar(15)", "nullable": false, "default": "", "full": "varchar(15) NOT NULL DEFAULT ''"}, {"name": "dirrepresentante", "type": "varchar(100)", "nullable": false, "default": "", "full": "varchar(100) NOT NULL DEFAULT ''"}, {"name": "telfrepresentante", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}, {"name": "emailrepresentante", "type": "varchar(45)", "nullable": false, "default": "", "full": "varchar(45) NOT NULL DEFAULT ''"}]}, "procesos": {"pk": "", "columns": [{"name": "modulo", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "titulo", "type": "varchar(45)", "nullable": true, "default": "", "full": "varchar(45) DEFAULT ''"}, {"name": "programa", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "clave", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "tipo", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "comentario", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "procoms": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(20)", "nullable": false, "default": "", "full": "varchar(20) NOT NULL DEFAULT ''"}, {"name": "codprocoms", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "nomprocoms", "type": "varchar(180)", "nullable": false, "default": "", "full": "varchar(180) NOT NULL DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "proconsulta": {"pk": "", "columns": [{"name": "modulo", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "titulo", "type": "varchar(45)", "nullable": true, "default": "", "full": "varchar(45) DEFAULT ''"}, {"name": "programa", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "clave", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "tipo", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "cuando", "type": "double(2,0)", "nullable": false, "default": "0", "full": "double(2,0) NOT NULL DEFAULT '0'"}, {"name": "comentario", "type": "text", "nullable": true, "default": "", "full": "text"}]}, "recipes": {"pk": "", "columns": [{"name": "historia", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "fecha", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "tipohis", "type": "varchar(2)", "nullable": true, "default": "", "full": "varchar(2) DEFAULT ''"}, {"name": "coddoc", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "id", "type": "varchar(6)", "nullable": true, "default": "", "full": "varchar(6) DEFAULT ''"}, {"name": "codigomed", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "nombre", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "present", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "indicacion", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "cantidad", "type": "double(19,3)", "nullable": true, "default": "0.000", "full": "double(19,3) DEFAULT '0.000'"}, {"name": "medico", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "nrorecipe", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "pidlinea", "type": "varchar(14)", "nullable": true, "default": "", "full": "varchar(14) DEFAULT ''"}, {"name": "proxcita", "type": "date", "nullable": true, "default": "0000-00-00", "full": "date DEFAULT '0000-00-00'"}, {"name": "proxhora", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}]}, "reportes": {"pk": "", "columns": [{"name": "tipo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "namereport", "type": "varchar(13)", "nullable": true, "default": "", "full": "varchar(13) DEFAULT ''"}, {"name": "titulo", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "descrip", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "condicion", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "tipocond", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}]}, "tabdisponmed": {"pk": "", "columns": [{"name": "codmedico", "type": "varchar(8)", "nullable": false, "default": "", "full": "varchar(8) NOT NULL DEFAULT ''"}, {"name": "especial", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "mid", "type": "varchar(6)", "nullable": false, "default": "", "full": "varchar(6) NOT NULL DEFAULT ''"}, {"name": "dom", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "lun", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "mar", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "mie", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "jue", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "vie", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "sab", "type": "varchar(1)", "nullable": true, "default": "", "full": "varchar(1) DEFAULT ''"}, {"name": "hdesde", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "hhasta", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}, {"name": "cupo", "type": "double(11,0)", "nullable": false, "default": "0", "full": "double(11,0) NOT NULL DEFAULT '0'"}]}, "telefono": {"pk": "", "columns": [{"name": "nombre", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "apellido", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "empresa", "type": "varchar(80)", "nullable": true, "default": "", "full": "varchar(80) DEFAULT ''"}, {"name": "direccion", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "telefono", "type": "varchar(50)", "nullable": true, "default": "", "full": "varchar(50) DEFAULT ''"}, {"name": "fax", "type": "varchar(50)", "nullable": true, "default": "", "full": "varchar(50) DEFAULT ''"}, {"name": "website", "type": "varchar(100)", "nullable": true, "default": "", "full": "varchar(100) DEFAULT ''"}, {"name": "email", "type": "varchar(80)", "nullable": true, "default": "", "full": "varchar(80) DEFAULT ''"}, {"name": "notas", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "confiden", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "usuario", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}]}, "tipodocu": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "nombre", "type": "varchar(50)", "nullable": true, "default": "", "full": "varchar(50) DEFAULT ''"}, {"name": "detalles", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "consecutivo", "type": "varchar(8)", "nullable": true, "default": "", "full": "varchar(8) DEFAULT ''"}]}, "tipoexam": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(3)", "nullable": true, "default": "", "full": "varchar(3) DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": true, "default": "", "full": "varchar(40) DEFAULT ''"}]}, "tipohis": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(2)", "nullable": false, "default": "", "full": "varchar(2) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}]}, "useroption": {"pk": "", "columns": [{"name": "username", "type": "varchar(30)", "nullable": false, "default": "", "full": "varchar(30) NOT NULL DEFAULT ''"}, {"name": "modulo", "type": "varchar(1)", "nullable": false, "default": "", "full": "varchar(1) NOT NULL DEFAULT ''"}, {"name": "codigo", "type": "varchar(10)", "nullable": false, "default": "", "full": "varchar(10) NOT NULL DEFAULT ''"}, {"name": "nombre", "type": "varchar(40)", "nullable": false, "default": "", "full": "varchar(40) NOT NULL DEFAULT ''"}, {"name": "asignada", "type": "double(1,0)", "nullable": false, "default": "0", "full": "double(1,0) NOT NULL DEFAULT '0'"}, {"name": "favorito", "type": "double(4,0)", "nullable": false, "default": "0", "full": "double(4,0) NOT NULL DEFAULT '0'"}]}, "usuarios": {"pk": "", "columns": [{"name": "username", "type": "varchar(30)", "nullable": true, "default": "", "full": "varchar(30) DEFAULT ''"}, {"name": "nickname", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "userid", "type": "varchar(10)", "nullable": true, "default": "", "full": "varchar(10) DEFAULT ''"}, {"name": "uaddinfo", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "umodinfo", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "ukillinfo", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "umodiform", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uautoriza", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uperfsuper", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uacceconf", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "ucreauser", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "udiagnos", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uvacun", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uhabitos", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "urecip", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uexam", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uimagen", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "umodipcon", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "umodicsuc", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "uimprim", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}, {"name": "email", "type": "varchar(60)", "nullable": true, "default": "", "full": "varchar(60) DEFAULT ''"}, {"name": "mail_servidor", "type": "varchar(80)", "nullable": true, "default": " ", "full": "varchar(80) DEFAULT ' '"}, {"name": "mail_puerto", "type": "double(5,0)", "nullable": false, "default": "25", "full": "double(5,0) NOT NULL DEFAULT '25'"}, {"name": "mail_login", "type": "varchar(60)", "nullable": true, "default": " ", "full": "varchar(60) DEFAULT ' '"}, {"name": "mail_password", "type": "varchar(60)", "nullable": true, "default": " ", "full": "varchar(60) DEFAULT ' '"}, {"name": "mail_autenticacion", "type": "double(5,0)", "nullable": false, "default": "0", "full": "double(5,0) NOT NULL DEFAULT '0'"}, {"name": "wwwsite", "type": "varchar(70)", "nullable": true, "default": " ", "full": "varchar(70) DEFAULT ' '"}, {"name": "uprimcon", "type": "double(1,0)", "nullable": true, "default": "0", "full": "double(1,0) DEFAULT '0'"}]}, "vademecun": {"pk": "", "columns": [{"name": "codigo", "type": "varchar(25)", "nullable": true, "default": "", "full": "varchar(25) DEFAULT ''"}, {"name": "nombrec", "type": "varchar(50)", "nullable": true, "default": "", "full": "varchar(50) DEFAULT ''"}, {"name": "nombreg", "type": "varchar(50)", "nullable": true, "default": "", "full": "varchar(50) DEFAULT ''"}, {"name": "indica", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "dosis", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "posologia", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "composic", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "contrain", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "efecsec", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "propiedad", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "presenta", "type": "text", "nullable": true, "default": "", "full": "text"}, {"name": "via", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "tipifica", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}, {"name": "laboratori", "type": "varchar(20)", "nullable": true, "default": "", "full": "varchar(20) DEFAULT ''"}]}};
+
+function showTable(name) {
+  const t = schema[name];
+  if (!t) return;
+  let html = `<div class="card">
+    <div class="card-title">Estructura de tabla</div>
+    <h3 style="margin-top:0">${name}
+      <span class="pk-badge">${t.columns.length} cols</span>`;
+  if (t.pk) html += ` <span class="pk-badge" style="background:var(--psk-blue);color:white">PK: ${t.pk}</span>`;
+  html += `</h3>
+  <div style="overflow-x:auto">
+  <table class="dict">
+    <thead><tr><th>#</th><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Definición</th></tr></thead>
+    <tbody>`;
+  t.columns.forEach((c, i) => {
+    const isPk = c.name === t.pk;
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><strong>${c.name}</strong>${isPk ? ' <span class="pk-badge">PK</span>' : ''}</td>
+      <td><code>${c.type}</code></td>
+      <td>${c.nullable ? 'Sí' : 'No'}</td>
+      <td>${c.default !== '' ? "'" + c.default + "'" : '—'}</td>
+      <td style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono)">${c.full}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div></div>';
+  document.getElementById('table-detail').innerHTML = html;
+  document.getElementById('table-detail').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function filterTables() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  document.querySelectorAll('.table-chip').forEach(el => {
+    const name = el.textContent.toLowerCase();
+    let match = !q || name.includes(q);
+    if (q && schema[el.textContent]) {
+      match = match || schema[el.textContent].columns.some(c => c.name.toLowerCase().includes(q));
+    }
+    el.classList.toggle('hidden', !match);
+  });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeIcon').textContent = isDark ? '☀' : '☾';
+  document.getElementById('themeLabel').textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+}
+
+document.documentElement.setAttribute('data-theme', 'light');
+document.getElementById('themeIcon').textContent = '☀';
+document.getElementById('themeLabel').textContent = 'Modo Claro';
+
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'neutral',
+  themeVariables: {
+    primaryColor: '#00689D',
+    primaryTextColor: '#fff',
+    primaryBorderColor: '#004d75',
+    lineColor: '#A4BD54',
+    secondaryColor: '#A4BD54',
+    tertiaryColor: '#F4F7FA'
+  }
+});
+</script>
+</body>
+</html>
